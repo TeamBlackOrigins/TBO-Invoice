@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBO Invoice Studio — Team Black Origins</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,5 95,27 95,73 50,95 5,73 5,27' fill='%23C9A961'/><text y='.9em' x='50%' text-anchor='middle' font-size='38' font-weight='900' fill='%23000' font-family='Arial'>TBO</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & BASE ===================== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Montserrat',sans-serif;background:#111;color:#fff;min-height:100vh;overflow-x:hidden}
+
+/* ===================== APP SHELL ===================== */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar{width:340px;min-width:340px;background:#0a0a0a;border-right:1px solid #1f1f1f;display:flex;flex-direction:column;overflow:hidden;z-index:10}
+.sidebar-header{padding:18px 20px 14px;border-bottom:1px solid #1f1f1f;flex-shrink:0}
+.sidebar-logo{display:flex;align-items:center;gap:10px}
+.sidebar-hex{width:34px;height:34px;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:#C9A961;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#000;letter-spacing:-0.5px}
+.sidebar-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#fff}
+.sidebar-sub{font-size:8px;letter-spacing:2px;color:#C9A961;text-transform:uppercase;margin-top:1px}
+
+/* Tabs */
+.tab-bar{display:flex;border-bottom:1px solid #1f1f1f;flex-shrink:0;background:#0a0a0a}
+.tab-btn{flex:1;padding:11px 2px;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#555;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .2s;font-family:'Montserrat',sans-serif}
+.tab-btn:hover{color:#888}
+.tab-btn.active{color:#C9A961;border-bottom-color:#C9A961}
+
+.sidebar-body{flex:1;overflow-y:auto;padding:16px}
+.sidebar-body::-webkit-scrollbar{width:3px}
+.sidebar-body::-webkit-scrollbar-track{background:transparent}
+.sidebar-body::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+
+/* Form elements */
+.section-title{font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#C9A961;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid #1f1f1f}
+.section-title:first-child{margin-top:0}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#555;margin-bottom:4px}
+.field input,.field textarea,.field select{width:100%;background:#141414;border:1px solid #252525;border-radius:5px;color:#ddd;font-family:'Montserrat',sans-serif;font-size:11px;padding:7px 10px;transition:border .15s;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#C9A96150}
+.field textarea{resize:vertical;min-height:60px;line-height:1.5}
+.field select option{background:#141414}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* Color field */
+.color-row{display:flex;gap:6px;align-items:center}
+.color-row input[type=color]{width:34px;height:30px;padding:2px 3px;border-radius:5px;cursor:pointer;border:1px solid #252525;background:#141414;flex-shrink:0}
+.color-row input[type=text]{flex:1;font-size:11px}
+
+/* Logo upload */
+.logo-drop{border:1px dashed #2a2a2a;border-radius:8px;padding:16px;text-align:center;cursor:pointer;position:relative;transition:.2s;background:#0d0d0d}
+.logo-drop:hover{border-color:#C9A96160;background:#111}
+.logo-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.logo-drop-img{max-height:44px;max-width:120px;object-fit:contain;margin:0 auto 6px;display:block}
+.logo-drop-text{font-size:9px;color:#444;letter-spacing:1px}
+
+/* Theme grid */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.theme-btn{padding:0;border:1px solid #252525;border-radius:6px;cursor:pointer;overflow:hidden;transition:.2s;font-family:'Montserrat',sans-serif;position:relative}
+.theme-btn:hover{border-color:#C9A96160;transform:translateY(-1px)}
+.theme-btn.active-theme{border-color:#C9A961;box-shadow:0 0 0 1px #C9A961}
+.theme-preview{height:36px;display:flex;align-items:center;justify-content:center;gap:6px}
+.theme-dot{width:10px;height:10px;border-radius:50%}
+.theme-name{font-size:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.theme-label{padding:5px 8px;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-align:center}
+
+/* Item cards */
+.item-card{background:#111;border:1px solid #1f1f1f;border-radius:8px;padding:12px;margin-bottom:8px}
+.item-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.item-num{font-size:9px;font-weight:700;letter-spacing:2px;color:#C9A961;text-transform:uppercase}
+.item-del{background:none;border:none;color:#3a3a3a;cursor:pointer;font-size:16px;line-height:1;padding:0;transition:.15s;font-family:inherit}
+.item-del:hover{color:#e24b4a}
+.add-btn{width:100%;padding:9px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:none;border:1px dashed #252525;border-radius:6px;color:#444;margin-top:4px;transition:.2s;font-family:'Montserrat',sans-serif}
+.add-btn:hover{border-color:#C9A96160;color:#C9A961}
+
+/* Action buttons */
+.action-bar{padding:14px 16px;border-top:1px solid #1f1f1f;flex-shrink:0;display:flex;gap:8px}
+.btn-primary{flex:1;padding:10px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:#C9A961;border:none;border-radius:6px;color:#000;font-family:'Montserrat',sans-serif;transition:.15s}
+.btn-primary:hover{background:#d4bc84}
+.btn-secondary{flex:1;padding:10px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:none;border:1px solid #252525;border-radius:6px;color:#666;font-family:'Montserrat',sans-serif;transition:.15s}
+.btn-secondary:hover{border-color:#444;color:#999}
+
+/* Tab content */
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ===================== PREVIEW AREA ===================== */
+.preview-area{flex:1;background:#1a1a1a;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:24px 20px}
+.preview-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;width:100%;max-width:900px}
+.preview-label{font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#444;flex:1}
+.zoom-btn{background:#141414;border:1px solid #252525;color:#666;border-radius:4px;padding:4px 10px;font-size:9px;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;transition:.15s}
+.zoom-btn:hover{background:#1f1f1f;color:#999}
+.zoom-val{font-size:9px;color:#444;width:35px;text-align:center;font-weight:600}
+
+.preview-wrap{transform-origin:top center;transition:transform .2s}
+
+/* ===================== INVOICE STYLES ===================== */
+.inv{width:794px;min-height:1123px;position:relative;overflow:hidden;font-family:'Montserrat',sans-serif}
+/* Dynamic styles injected via JS */
+
+/* ===================== MODAL (Edit Text) ===================== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:#0d0d0d;border:1px solid #252525;border-radius:10px;padding:24px;width:360px;position:relative}
+.modal h3{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#C9A961;margin-bottom:16px}
+.modal textarea{width:100%;background:#141414;border:1px solid #252525;border-radius:6px;color:#ddd;font-family:'Montserrat',sans-serif;font-size:12px;padding:10px;resize:vertical;min-height:80px;outline:none}
+.modal textarea:focus{border-color:#C9A96150}
+.modal-actions{display:flex;gap:8px;margin-top:12px}
+.modal-save{flex:1;padding:9px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:#C9A961;border:none;border-radius:6px;color:#000;font-family:'Montserrat',sans-serif}
+.modal-cancel{flex:1;padding:9px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:none;border:1px solid #252525;border-radius:6px;color:#666;font-family:'Montserrat',sans-serif}
+
+/* ===================== TOAST ===================== */
+.toast{position:fixed;bottom:24px;right:24px;background:#C9A961;color:#000;padding:10px 18px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;z-index:999;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ===================== SCROLLBAR ===================== */
+.preview-area::-webkit-scrollbar{width:4px}
+.preview-area::-webkit-scrollbar-track{background:transparent}
+.preview-area::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+
+/* ===================== EDITABLE HINT ===================== */
+.inv [data-edit]{cursor:pointer;position:relative;transition:.15s}
+.inv [data-edit]:hover::after{content:'✎ click to edit';position:absolute;top:-22px;left:0;background:#C9A961;color:#000;font-size:8px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:3px;white-space:nowrap;z-index:50;pointer-events:none;font-family:'Montserrat',sans-serif;text-transform:uppercase}
+
+/* Range input */
+input[type=range]{width:100%;accent-color:#C9A961;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ==================== SIDEBAR ==================== -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-hex" id="sb-hex">TBO</div>
+        <div>
+          <div class="sidebar-title">Invoice Studio</div>
+          <div class="sidebar-sub">Team Black Origins</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('brand')">Brand</button>
+      <button class="tab-btn" onclick="switchTab('invoice')">Invoice</button>
+      <button class="tab-btn" onclick="switchTab('items')">Items</button>
+      <button class="tab-btn" onclick="switchTab('text')">Text</button>
+    </div>
+
+    <div class="sidebar-body">
+
+      <!-- ===== BRAND TAB ===== -->
+      <div class="tab-pane active" id="tab-brand">
+        <div class="section-title">Logo</div>
+        <div class="logo-drop" id="logoDrop">
+          <img id="logoThumb" class="logo-drop-img" style="display:none">
+          <div class="logo-drop-text" id="logoHint">⬆ Upload Logo (PNG / SVG / JPG)<br><span style="font-size:8px;color:#333">or use hex monogram below</span></div>
+          <input type="file" accept="image/*" onchange="handleLogo(this)" id="logoInput">
+        </div>
+        <div style="text-align:center;margin:6px 0;font-size:8px;color:#333">— or —</div>
+        <div class="row2">
+          <div class="field"><label>Monogram</label><input type="text" id="f-mono" value="TBO" maxlength="4" oninput="r()"></div>
+          <div class="field"><label>Agency Name</label><input type="text" id="f-name" value="Team Black Origins" oninput="r()"></div>
+        </div>
+        <div class="field"><label>Tagline</label><input type="text" id="f-tagline" value="Crafting Digital Excellence" oninput="r()"></div>
+
+        <div class="section-title">Preset Themes</div>
+        <div class="theme-grid" id="themeGrid"></div>
+
+        <div class="section-title">Accent Color</div>
+        <div class="field"><label>Gold / Accent</label>
+          <div class="color-row">
+            <input type="color" id="c-accent" value="#C9A961" oninput="setColor('accent',this.value)">
+            <input type="text" id="c-accent-t" value="#C9A961" oninput="setColorTxt('accent',this.value)">
+          </div>
+        </div>
+
+        <div class="section-title">Background</div>
+        <div class="field"><label>Page Background</label>
+          <div class="color-row">
+            <input type="color" id="c-bg" value="#0E0E0E" oninput="setColor('bg',this.value)">
+            <input type="text" id="c-bg-t" value="#0E0E0E" oninput="setColorTxt('bg',this.value)">
+          </div>
+        </div>
+        <div class="field"><label>Card / Section Background</label>
+          <div class="color-row">
+            <input type="color" id="c-card" value="#1F1F1F" oninput="setColor('card',this.value)">
+            <input type="text" id="c-card-t" value="#1F1F1F" oninput="setColorTxt('card',this.value)">
+          </div>
+        </div>
+
+        <div class="section-title">Text Colors</div>
+        <div class="field"><label>Primary Text</label>
+          <div class="color-row">
+            <input type="color" id="c-txt1" value="#FFFFFF" oninput="setColor('txt1',this.value)">
+            <input type="text" id="c-txt1-t" value="#FFFFFF" oninput="setColorTxt('txt1',this.value)">
+          </div>
+        </div>
+        <div class="field"><label>Secondary Text</label>
+          <div class="color-row">
+            <input type="color" id="c-txt2" value="#C0C0C0" oninput="setColor('txt2',this.value)">
+            <input type="text" id="c-txt2-t" value="#C0C0C0" oninput="setColorTxt('txt2',this.value)">
+          </div>
+        </div>
+        <div class="field"><label>Muted / Dim Text</label>
+          <div class="color-row">
+            <input type="color" id="c-txt3" value="#7A7A7A" oninput="setColor('txt3',this.value)">
+            <input type="text" id="c-txt3-t" value="#7A7A7A" oninput="setColorTxt('txt3',this.value)">
+          </div>
+        </div>
+
+        <div class="section-title">Table & Totals</div>
+        <div class="field"><label>Table Header Background</label>
+          <div class="color-row">
+            <input type="color" id="c-thead" value="#1F1F1F" oninput="setColor('thead',this.value)">
+            <input type="text" id="c-thead-t" value="#1F1F1F" oninput="setColorTxt('thead',this.value)">
+          </div>
+        </div>
+        <div class="field"><label>Grand Total Bar</label>
+          <div class="color-row">
+            <input type="color" id="c-total" value="#C9A961" oninput="setColor('total',this.value)">
+            <input type="text" id="c-total-t" value="#C9A961" oninput="setColorTxt('total',this.value)">
+          </div>
+        </div>
+        <div class="field"><label>Total Bar Text</label>
+          <div class="color-row">
+            <input type="color" id="c-totalTxt" value="#000000" oninput="setColor('totalTxt',this.value)">
+            <input type="text" id="c-totalTxt-t" value="#000000" oninput="setColorTxt('totalTxt',this.value)">
+          </div>
+        </div>
+
+        <div class="section-title">Corner Decorations</div>
+        <div class="field"><label>Corner Border Color</label>
+          <div class="color-row">
+            <input type="color" id="c-corner" value="#C9A961" oninput="setColor('corner',this.value)">
+            <input type="text" id="c-corner-t" value="#C9A961" oninput="setColorTxt('corner',this.value)">
+          </div>
+        </div>
+        <div class="field"><label>Corner Size (px)</label>
+          <input type="range" id="cornerSize" min="40" max="120" value="70" oninput="r()">
+        </div>
+      </div>
+
+      <!-- ===== INVOICE TAB ===== -->
+      <div class="tab-pane" id="tab-invoice">
+        <div class="section-title">Invoice Details</div>
+        <div class="row2">
+          <div class="field"><label>Invoice No.</label><input type="text" id="f-invno" value="TBO-2026-0001" oninput="r()"></div>
+          <div class="field"><label>Currency</label>
+            <select id="f-cur" onchange="r()">
+              <option value="$">USD ($)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+              <option value="PKR ">PKR</option>
+              <option value="AED ">AED</option>
+              <option value="SAR ">SAR</option>
+              <option value="CA$">CAD</option>
+              <option value="A$">AUD</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Date Issued</label><input type="date" id="f-date" oninput="r()"></div>
+          <div class="field"><label>Due Date</label><input type="date" id="f-due" oninput="r()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Project / Service</label><input type="text" id="f-project" value="Brand Identity Package" oninput="r()"></div>
+          <div class="field"><label>Status</label>
+            <select id="f-status" onchange="r()">
+              <option value="AWAITING PAYMENT">Awaiting Payment</option>
+              <option value="PAID">Paid</option>
+              <option value="OVERDUE">Overdue</option>
+              <option value="DRAFT">Draft</option>
+              <option value="PARTIALLY PAID">Partially Paid</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">From (Your Agency)</div>
+        <div class="field"><label>Name</label><input type="text" id="f-fn" value="Team Black Origins" oninput="r()"></div>
+        <div class="field"><label>Email</label><input type="text" id="f-fe" value="info@teamblackorigins.com" oninput="r()"></div>
+        <div class="field"><label>Website</label><input type="text" id="f-fw" value="teamblackorigins.com" oninput="r()"></div>
+        <div class="field"><label>Phone</label><input type="text" id="f-fp" value="+92 000 0000000" oninput="r()"></div>
+        <div class="field"><label>Address</label><input type="text" id="f-fa" value="Karachi, Pakistan" oninput="r()"></div>
+
+        <div class="section-title">Bill To (Client)</div>
+        <div class="field"><label>Client Name</label><input type="text" id="f-tn" value="Client Full Name" oninput="r()"></div>
+        <div class="field"><label>Company</label><input type="text" id="f-tc" value="Company / Business Name" oninput="r()"></div>
+        <div class="field"><label>Email</label><input type="text" id="f-te" value="client@company.com" oninput="r()"></div>
+        <div class="field"><label>Phone</label><input type="text" id="f-tp" value="+1 000 000 0000" oninput="r()"></div>
+        <div class="field"><label>Address</label><input type="text" id="f-ta" value="City, Country" oninput="r()"></div>
+
+        <div class="section-title">Financials</div>
+        <div class="row2">
+          <div class="field"><label>Deposit Received</label><input type="number" id="f-dep" value="0" min="0" step="0.01" oninput="r()"></div>
+          <div class="field"><label>Discount Amount</label><input type="number" id="f-disc" value="0" min="0" step="0.01" oninput="r()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Tax (%)</label><input type="number" id="f-tax" value="0" min="0" max="100" step="0.5" oninput="r()"></div>
+          <div class="field"><label>Late Fee (%/mo)</label><input type="number" id="f-late" value="5" min="0" step="1" oninput="r()"></div>
+        </div>
+
+        <div class="section-title">Payment Methods</div>
+        <div class="field"><label>Wise / Email</label><input type="text" id="f-pw" value="info@teamblackorigins.com" oninput="r()"></div>
+        <div class="field"><label>PayPal</label><input type="text" id="f-pp" value="paypal.me/teamblackorigins" oninput="r()"></div>
+        <div class="field"><label>Payoneer</label><input type="text" id="f-po" value="Available on request" oninput="r()"></div>
+        <div class="field"><label>Bank / Other</label><input type="text" id="f-pb" value="Available on request" oninput="r()"></div>
+      </div>
+
+      <!-- ===== ITEMS TAB ===== -->
+      <div class="tab-pane" id="tab-items">
+        <div class="section-title">Line Items</div>
+        <div id="items-list"></div>
+        <button class="add-btn" onclick="addItem()">+ Add Line Item</button>
+      </div>
+
+      <!-- ===== TEXT TAB ===== -->
+      <div class="tab-pane" id="tab-text">
+        <div class="section-title">Invoice Label</div>
+        <div class="field"><label>Invoice Word</label><input type="text" id="f-invword" value="INVOICE" oninput="r()"></div>
+
+        <div class="section-title">Notes & Terms</div>
+        <div class="field"><label>Notes (shown to client)</label><textarea id="f-notes" oninput="r()">Thank you for choosing Team Black Origins. This invoice covers the deliverables outlined in the project brief. Final source files will be transferred only after full payment has cleared. Revision requests beyond the agreed scope will be quoted separately.</textarea></div>
+        <div class="field"><label>Terms & Conditions</label><textarea id="f-terms" oninput="r()">Payment is due within 14 days of invoice date. 50% deposit is non-refundable. Files delivered only after full payment. All work remains property of Team Black Origins until full payment is received.</textarea></div>
+        <div class="field"><label>Thank You Message</label><input type="text" id="f-thanks" value="Thank you for your trust — we build things that last." oninput="r()"></div>
+
+        <div class="section-title">Table Column Labels</div>
+        <div class="row2">
+          <div class="field"><label>Col 1 Header</label><input type="text" id="f-col1" value="# Description" oninput="r()"></div>
+          <div class="field"><label>Col 2 Header</label><input type="text" id="f-col2" value="Delivery" oninput="r()"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Col 3</label><input type="text" id="f-col3" value="Qty" oninput="r()"></div>
+          <div class="field"><label>Col 4</label><input type="text" id="f-col4" value="Unit Price" oninput="r()"></div>
+          <div class="field"><label>Col 5</label><input type="text" id="f-col5" value="Total" oninput="r()"></div>
+        </div>
+
+        <div class="section-title">Totals Labels</div>
+        <div class="row2">
+          <div class="field"><label>Subtotal Label</label><input type="text" id="f-lsub" value="Subtotal" oninput="r()"></div>
+          <div class="field"><label>Deposit Label</label><input type="text" id="f-ldep" value="Deposit Received" oninput="r()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Discount Label</label><input type="text" id="f-ldisc" value="Discount" oninput="r()"></div>
+          <div class="field"><label>Tax Label</label><input type="text" id="f-ltax" value="Tax" oninput="r()"></div>
+        </div>
+        <div class="field"><label>Balance Due Label</label><input type="text" id="f-lbal" value="Balance Due" oninput="r()"></div>
+
+        <div class="section-title">Section Labels</div>
+        <div class="row2">
+          <div class="field"><label>"From" Label</label><input type="text" id="f-lfrom" value="From" oninput="r()"></div>
+          <div class="field"><label>"Bill To" Label</label><input type="text" id="f-lbill" value="Bill To" oninput="r()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>"Notes" Label</label><input type="text" id="f-lnotes" value="Notes" oninput="r()"></div>
+          <div class="field"><label>"Payment" Label</label><input type="text" id="f-lpay" value="Payment Details" oninput="r()"></div>
+        </div>
+        <div class="field"><label>"Terms" Label</label><input type="text" id="f-lterms" value="Terms" oninput="r()"></div>
+
+        <div class="section-title">Typography</div>
+        <div class="field"><label>Font Family</label>
+          <select id="f-font" onchange="r()">
+            <option value="'Montserrat',sans-serif">Montserrat (Default)</option>
+            <option value="'Georgia',serif">Georgia</option>
+            <option value="'Cormorant Garamond',serif">Cormorant Garamond</option>
+            <option value="'Courier New',monospace">Courier New</option>
+            <option value="'Trebuchet MS',sans-serif">Trebuchet MS</option>
+          </select>
+        </div>
+      </div>
+
+    </div><!-- end sidebar-body -->
+
+    <div class="action-bar">
+      <button class="btn-secondary" onclick="exportHTML()">⬇ Export HTML</button>
+      <button class="btn-primary" onclick="printInvoice()">🖨 Print / PDF</button>
+    </div>
+  </div><!-- end sidebar -->
+
+  <!-- ==================== PREVIEW ==================== -->
+  <div class="preview-area">
+    <div class="preview-toolbar">
+      <span class="preview-label">Live Preview — click any text on invoice to edit inline</span>
+      <button class="zoom-btn" onclick="zoom(-10)">−</button>
+      <span class="zoom-val" id="zoomVal">75%</span>
+      <button class="zoom-btn" onclick="zoom(10)">+</button>
+      <button class="zoom-btn" onclick="zoomFit()">Fit</button>
+    </div>
+    <div class="preview-wrap" id="previewWrap">
+      <div class="inv" id="inv"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL ==================== -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Edit Text</h3>
+    <textarea id="modal-input"></textarea>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== STATE ===================== */
+let logoURL = null;
+let zoomLevel = 75;
+let currentEditKey = null;
+let modalSaveFn = null;
+
+const themes = [
+  {id:'gold',    name:'Gold Black',   bg:'#0E0E0E', card:'#1F1F1F', accent:'#C9A961', txt1:'#FFFFFF', txt2:'#C0C0C0', txt3:'#7A7A7A', thead:'#1F1F1F', total:'#C9A961', totalTxt:'#000000', corner:'#C9A961'},
+  {id:'navy',    name:'Navy Blue',    bg:'#080F1F', card:'#0D1A35', accent:'#4B9EFF', txt1:'#FFFFFF', txt2:'#B0C8E8', txt3:'#5A7A9A', thead:'#0D1A35', total:'#4B9EFF', totalTxt:'#000000', corner:'#4B9EFF'},
+  {id:'forest',  name:'Forest Green', bg:'#060F0A', card:'#0D1F12', accent:'#4CAF6E', txt1:'#FFFFFF', txt2:'#A0D4B0', txt3:'#507060', thead:'#0D1F12', total:'#4CAF6E', totalTxt:'#000000', corner:'#4CAF6E'},
+  {id:'crimson', name:'Blood Red',    bg:'#0F0505', card:'#1F0A0A', accent:'#E24B4A', txt1:'#FFFFFF', txt2:'#D4A0A0', txt3:'#7A4040', thead:'#1F0A0A', total:'#E24B4A', totalTxt:'#FFFFFF', corner:'#E24B4A'},
+  {id:'white',   name:'Clean White',  bg:'#FFFFFF', card:'#F5F5F5', accent:'#C9A961', txt1:'#111111', txt2:'#444444', txt3:'#888888', thead:'#F0F0F0', total:'#C9A961', totalTxt:'#000000', corner:'#C9A961'},
+  {id:'purple',  name:'Royal Purple', bg:'#0C0814', card:'#160E24', accent:'#9B87F5', txt1:'#FFFFFF', txt2:'#C4B8E8', txt3:'#6A5A8A', thead:'#160E24', total:'#9B87F5', totalTxt:'#000000', corner:'#9B87F5'},
+  {id:'copper',  name:'Copper Slate', bg:'#0A0806', card:'#1A1410', accent:'#B87333', txt1:'#F5F0E8', txt2:'#C8B89A', txt3:'#7A6A5A', thead:'#1A1410', total:'#B87333', totalTxt:'#000000', corner:'#B87333'},
+  {id:'emerald', name:'Emerald Dark', bg:'#040F0A', card:'#081A10', accent:'#00B894', txt1:'#FFFFFF', txt2:'#90D4C4', txt3:'#407060', thead:'#081A10', total:'#00B894', totalTxt:'#000000', corner:'#00B894'},
+  {id:'midnight',name:'Midnight',     bg:'#05050F', card:'#0D0D20', accent:'#7C83FD', txt1:'#FFFFFF', txt2:'#B0B8F0', txt3:'#505880', thead:'#0D0D20', total:'#7C83FD', totalTxt:'#000000', corner:'#7C83FD'},
+  {id:'monochrome',name:'Monochrome', bg:'#000000', card:'#111111', accent:'#FFFFFF', txt1:'#FFFFFF', txt2:'#AAAAAA', txt3:'#555555', thead:'#111111', total:'#FFFFFF', totalTxt:'#000000', corner:'#FFFFFF'},
+];
+
+let C = {
+  accent:'#C9A961', bg:'#0E0E0E', card:'#1F1F1F',
+  txt1:'#FFFFFF', txt2:'#C0C0C0', txt3:'#7A7A7A',
+  thead:'#1F1F1F', total:'#C9A961', totalTxt:'#000000', corner:'#C9A961'
+};
+
+let items = [
+  {name:'Logo Design — Pro Package',      desc:'4 concepts · 5 revisions · All source files (AI, SVG, PNG, JPG)', delivery:'10 days', qty:1, price:299},
+  {name:'Brand Guidelines Document',      desc:'Full brand kit — colors, fonts, usage rules (10 pages)',           delivery:'Included', qty:1, price:100},
+  {name:'Social Media Kit (10 Templates)',desc:'Instagram posts, stories, highlights — editable Canva files',      delivery:'5 days',  qty:1, price:80},
+  {name:'Business Card Design',           desc:'Front & back · Print-ready 300dpi PDF + digital version',          delivery:'3 days',  qty:1, price:20},
+];
+
+/* ===================== HELPERS ===================== */
+const $ = id => document.getElementById(id);
+const val = id => ($(id) ? $(id).value : '');
+const isLight = hex => {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return (r*299+g*587+b*114)/1000 > 140;
+};
+const fmtDate = d => {
+  if(!d) return '';
+  const [y,m,day] = d.split('-');
+  const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(day)} ${mo[parseInt(m)-1]} ${y}`;
+};
+const statusColor = s => {
+  if(s==='PAID') return '#4ade80';
+  if(s==='OVERDUE') return '#E24B4A';
+  if(s==='DRAFT') return '#888';
+  if(s==='PARTIALLY PAID') return '#FA8C16';
+  if(s==='CANCELLED') return '#666';
+  return C.accent;
+};
+
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+/* ===================== COLOR CONTROLS ===================== */
+function setColor(key, val){
+  C[key] = val;
+  const t = $(('c-'+key+'-t'));
+  if(t) t.value = val;
+  r();
+}
+function setColorTxt(key, val){
+  if(/^#[0-9a-fA-F]{6}$/.test(val)){
+    C[key] = val;
+    const p = $('c-'+key);
+    if(p) p.value = val;
+    r();
+  }
+}
+
+/* ===================== THEME ===================== */
+function buildThemeGrid(){
+  const grid = $('themeGrid');
+  grid.innerHTML = themes.map(t=>`
+    <button class="theme-btn" id="th-${t.id}" onclick="applyTheme('${t.id}')">
+      <div class="theme-preview" style="background:${t.bg}">
+        <div class="theme-dot" style="background:${t.accent}"></div>
+        <div class="theme-dot" style="background:${t.txt1}"></div>
+        <div class="theme-dot" style="background:${t.card}"></div>
+      </div>
+      <div class="theme-label" style="background:${t.card};color:${t.txt2}">${t.name}</div>
+    </button>
+  `).join('');
+}
+
+function applyTheme(id){
+  const t = themes.find(x=>x.id===id);
+  if(!t) return;
+  C = {...t};
+  const keys = ['accent','bg','card','txt1','txt2','txt3','thead','total','totalTxt','corner'];
+  keys.forEach(k=>{
+    const el = $('c-'+k); const elT = $('c-'+k+'-t');
+    if(el) el.value = C[k];
+    if(elT) elT.value = C[k];
+  });
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active-theme'));
+  const tb = $('th-'+id);
+  if(tb) tb.classList.add('active-theme');
+  r();
+}
+
+/* ===================== LOGO ===================== */
+function handleLogo(inp){
+  const f = inp.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = e => {
+    logoURL = e.target.result;
+    $('logoThumb').src = logoURL;
+    $('logoThumb').style.display = 'block';
+    $('logoHint').style.display = 'none';
+    r();
+  };
+  rd.readAsDataURL(f);
+}
+
+/* ===================== ZOOM ===================== */
+function zoom(delta){
+  zoomLevel = Math.max(30, Math.min(150, zoomLevel+delta));
+  applyZoom();
+}
+function zoomFit(){
+  const avail = document.querySelector('.preview-area').clientWidth - 40;
+  zoomLevel = Math.floor(avail/794*100);
+  applyZoom();
+}
+function applyZoom(){
+  $('previewWrap').style.transform = `scale(${zoomLevel/100})`;
+  $('zoomVal').textContent = zoomLevel+'%';
+  $('previewWrap').style.marginBottom = `${(1123*(zoomLevel/100)-1123)+24}px`;
+}
+
+/* ===================== ITEMS ===================== */
+function renderItems(){
+  $('items-list').innerHTML = items.map((it,i)=>`
+    <div class="item-card">
+      <div class="item-card-head">
+        <span class="item-num">Item ${i+1}</span>
+        <button class="item-del" onclick="delItem(${i})">✕</button>
+      </div>
+      <div class="field"><label>Name</label><input type="text" value="${esc(it.name)}" oninput="items[${i}].name=this.value;r()"></div>
+      <div class="field"><label>Description</label><input type="text" value="${esc(it.desc)}" oninput="items[${i}].desc=this.value;r()"></div>
+      <div class="row2">
+        <div class="field"><label>Delivery</label><input type="text" value="${esc(it.delivery)}" oninput="items[${i}].delivery=this.value;r()"></div>
+        <div class="field"><label>Qty</label><input type="number" value="${it.qty}" min="1" step="1" oninput="items[${i}].qty=parseFloat(this.value)||1;r()"></div>
+      </div>
+      <div class="field"><label>Unit Price</label><input type="number" value="${it.price}" min="0" step="0.01" oninput="items[${i}].price=parseFloat(this.value)||0;r()"></div>
+    </div>
+  `).join('');
+}
+function addItem(){
+  items.push({name:'New Service',desc:'Service description',delivery:'TBD',qty:1,price:0});
+  renderItems(); r();
+}
+function delItem(i){
+  items.splice(i,1); renderItems(); r();
+}
+function esc(s){ return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+/* ===================== MODAL ===================== */
+function openModal(title, currentVal, saveFn){
+  $('modal-title').textContent = title;
+  $('modal-input').value = currentVal;
+  modalSaveFn = saveFn;
+  $('modal').classList.add('open');
+  setTimeout(()=>$('modal-input').focus(),100);
+}
+function closeModal(){ $('modal').classList.remove('open'); modalSaveFn=null; }
+function saveModal(){
+  if(modalSaveFn) modalSaveFn($('modal-input').value);
+  closeModal();
+}
+$('modal').addEventListener('click', e=>{ if(e.target===$('modal')) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ===================== FORMAT ===================== */
+function fmt(n){
+  const cur = val('f-cur')||'$';
+  return cur + parseFloat(n).toFixed(2);
+}
+
+/* ===================== MAIN RENDER ===================== */
+function r(){
+  const sub   = items.reduce((a,it)=>a+it.qty*it.price, 0);
+  const dep   = parseFloat(val('f-dep'))||0;
+  const disc  = parseFloat(val('f-disc'))||0;
+  const taxPct= parseFloat(val('f-tax'))||0;
+  const taxAmt= (sub-disc)*taxPct/100;
+  const bal   = sub - dep - disc + taxAmt;
+  const status= val('f-status')||'AWAITING PAYMENT';
+  const sc    = statusColor(status);
+  const font  = val('f-font')||"'Montserrat',sans-serif";
+  const cs    = parseInt($('cornerSize')?.value||70);
+  const mono  = val('f-mono')||'TBO';
+
+  // sidebar hex preview
+  $('sb-hex').textContent = mono;
+  $('sb-hex').style.background = C.accent;
+  $('sb-hex').style.color = isLight(C.accent)?'#000':'#fff';
+
+  const logoBlock = logoURL
+    ? `<img src="${logoURL}" style="max-height:52px;max-width:90px;object-fit:contain;display:block">`
+    : `<div style="width:52px;height:52px;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:${C.accent};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:${isLight(C.accent)?'#000':'#fff'};font-family:${font};flex-shrink:0">${mono}</div>`;
+
+  $('inv').style.background = C.bg;
+  $('inv').style.fontFamily = font;
+
+  $('inv').innerHTML = `
+  <style>
+    #inv { --acc:${C.accent}; --bg:${C.bg}; --card:${C.card}; --t1:${C.txt1}; --t2:${C.txt2}; --t3:${C.txt3}; }
+    #inv .inv-tbl thead th { background:${C.thead}; color:${C.accent}; border-color:${C.accent}40; }
+    #inv .inv-tbl tbody tr:nth-child(even) { background:${C.card}22; }
+    #inv .inv-tbl tbody tr { border-color:${C.txt1}0A; }
+    #inv .inv-tbl tbody td { color:${C.txt2}; }
+    #inv .grand-bar { background:${C.total}; }
+    #inv .grand-bar .gk, #inv .grand-bar .gv { color:${C.totalTxt}; }
+    #inv .bill-tag { color:${C.accent}; border-color:${C.accent}40; }
+    #inv .section-tag { color:${C.accent}; border-color:${C.accent}40; }
+    #inv .gold-div { background:linear-gradient(90deg,transparent,${C.accent},transparent); }
+    #inv .corner-tl { border-top-color:${C.corner}; border-left-color:${C.corner}; width:${cs}px; height:${cs}px; }
+    #inv .corner-br { border-bottom-color:${C.corner}; border-right-color:${C.corner}; width:${cs}px; height:${cs}px; }
+    #inv .terms-bar { border-left-color:${C.accent}; background:${C.accent}0D; }
+    #inv .terms-bar b { color:${C.accent}; }
+    #inv .totals-box { background:${C.card}; border-color:${C.accent}30; }
+    #inv .t-row { border-color:${C.txt1}08; }
+    #inv .t-row .tk { color:${C.txt3}; }
+    #inv .t-row .tv { color:${C.txt2}; }
+    #inv .pay-k { color:${C.txt3}; }
+    #inv .pay-v { color:${C.txt2}; }
+    #inv .inv-footer-line { background:${C.accent}25; }
+    #inv [data-edit]:hover { outline:1px dashed ${C.accent}80; outline-offset:2px; border-radius:2px; }
+    #inv [data-edit]:hover::after { background:${C.accent}; color:${isLight(C.accent)?'#000':'#fff'}; }
+    #inv .badge { color:${sc}; border-color:${sc}50; }
+    #inv .thead-row { background:${C.thead}; }
+  </style>
+
+  <!-- Corners -->
+  <div class="corner-tl" style="position:absolute;top:0;left:0;border-top:2.5px solid;border-left:2.5px solid;z-index:2"></div>
+  <div class="corner-br" style="position:absolute;bottom:0;right:0;border-bottom:2.5px solid;border-right:2.5px solid;z-index:2"></div>
+
+  <!-- HEADER -->
+  <div style="padding:34px 40px 22px;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2">
+    <div style="display:flex;align-items:center;gap:14px">
+      ${logoBlock}
+      <div>
+        <div data-edit="agencyName" onclick="inlineEdit(this,'f-name','Agency Name')" style="font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${C.txt1};position:relative">${val('f-name')||'Team Black Origins'}</div>
+        <div data-edit="tagline" onclick="inlineEdit(this,'f-tagline','Tagline')" style="font-size:6.5px;letter-spacing:4px;text-transform:uppercase;margin-top:3px;color:${C.accent};position:relative">${val('f-tagline')||'Crafting Digital Excellence'}</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div data-edit="invword" onclick="inlineEdit(this,'f-invword','Invoice Label')" style="font-size:38px;font-weight:300;letter-spacing:10px;text-transform:uppercase;color:${C.txt1};position:relative">${val('f-invword')||'INVOICE'}</div>
+      <div style="margin-top:6px">
+        <p style="font-size:8px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase;line-height:2"><b style="color:${C.txt2}">Invoice No.</b>&nbsp;&nbsp;${val('f-invno')||'TBO-2026-0001'}</p>
+        <p style="font-size:8px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase;line-height:2"><b style="color:${C.txt2}">Date Issued</b>&nbsp;&nbsp;${fmtDate(val('f-date'))}</p>
+        <p style="font-size:8px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase;line-height:2"><b style="color:${C.txt2}">Due Date</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${fmtDate(val('f-due'))}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Divider -->
+  <div class="gold-div" style="height:1px;margin:0 40px 22px"></div>
+
+  <!-- BILLING -->
+  <div style="padding:0 40px;display:flex;justify-content:space-between;margin-bottom:24px;position:relative;z-index:2">
+    <div style="display:flex;gap:44px">
+      <div>
+        <div class="bill-tag" style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid;display:inline-block;margin-bottom:9px">${val('f-lfrom')||'From'}</div>
+        <div data-edit="fromName" onclick="inlineEdit(this,'f-fn','From Name')" style="font-size:13px;font-weight:700;color:${C.txt1};margin-bottom:4px;position:relative">${val('f-fn')||'Team Black Origins'}</div>
+        <div style="font-size:8.5px;color:${C.txt3};line-height:2">
+          <div data-edit="fromEmail" onclick="inlineEdit(this,'f-fe','Email')" style="position:relative">${val('f-fe')}</div>
+          <div data-edit="fromWeb" onclick="inlineEdit(this,'f-fw','Website')" style="position:relative">${val('f-fw')}</div>
+          <div data-edit="fromPhone" onclick="inlineEdit(this,'f-fp','Phone')" style="position:relative">${val('f-fp')}</div>
+          <div data-edit="fromAddr" onclick="inlineEdit(this,'f-fa','Address')" style="position:relative">${val('f-fa')}</div>
+        </div>
+      </div>
+      <div>
+        <div class="bill-tag" style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid;display:inline-block;margin-bottom:9px">${val('f-lbill')||'Bill To'}</div>
+        <div data-edit="toName" onclick="inlineEdit(this,'f-tn','Client Name')" style="font-size:13px;font-weight:700;color:${C.txt1};margin-bottom:4px;position:relative">${val('f-tn')||'Client Name'}</div>
+        <div style="font-size:8.5px;color:${C.txt3};line-height:2">
+          <div data-edit="toCompany" onclick="inlineEdit(this,'f-tc','Company')" style="position:relative">${val('f-tc')}</div>
+          <div data-edit="toEmail" onclick="inlineEdit(this,'f-te','Client Email')" style="position:relative">${val('f-te')}</div>
+          <div data-edit="toPhone" onclick="inlineEdit(this,'f-tp','Client Phone')" style="position:relative">${val('f-tp')}</div>
+          <div data-edit="toAddr" onclick="inlineEdit(this,'f-ta','Client Address')" style="position:relative">${val('f-ta')}</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:right;min-width:180px">
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:6px"><span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">Project</span><span style="font-size:9.5px;font-weight:600;color:${C.txt1}">${val('f-project')}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:6px"><span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">Currency</span><span style="font-size:9.5px;font-weight:600;color:${C.txt1}">${val('f-cur')||'$'}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:6px"><span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">Status</span><span style="font-size:9.5px;font-weight:600;color:${sc}">${status}</span></div>
+      <div class="badge" style="display:inline-block;padding:3px 10px;border:1px solid;border-radius:2px;font-size:7.5px;font-weight:700;letter-spacing:2.5px;margin-top:6px;text-transform:uppercase">● ${status}</div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div style="padding:0 40px;margin-bottom:22px;position:relative;z-index:2">
+    <table class="inv-tbl" style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr class="thead-row">
+          <th style="width:40%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:left;border-top:1px solid;border-bottom:1px solid">${val('f-col1')||'# Description'}</th>
+          <th style="width:16%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:left;border-top:1px solid;border-bottom:1px solid">${val('f-col2')||'Delivery'}</th>
+          <th style="width:10%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:right;border-top:1px solid;border-bottom:1px solid">${val('f-col3')||'Qty'}</th>
+          <th style="width:16%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:right;border-top:1px solid;border-bottom:1px solid">${val('f-col4')||'Unit Price'}</th>
+          <th style="width:18%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:right;border-top:1px solid;border-bottom:1px solid">${val('f-col5')||'Total'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map((it,i)=>`
+        <tr>
+          <td style="padding:11px 12px;vertical-align:top">
+            <span style="font-size:9.5px;font-weight:700;color:${C.txt1};display:block;margin-bottom:2px">${String(i+1).padStart(2,'0')} &nbsp; ${it.name}</span>
+            <span style="font-size:7.5px;color:${C.txt3}">${it.desc}</span>
+          </td>
+          <td style="padding:11px 12px;font-size:8.5px;vertical-align:top;color:${C.txt3}">${it.delivery}</td>
+          <td style="padding:11px 12px;font-size:9px;text-align:right;vertical-align:top">${it.qty}</td>
+          <td style="padding:11px 12px;font-size:9px;text-align:right;vertical-align:top">${fmt(it.price)}</td>
+          <td style="padding:11px 12px;font-size:9px;font-weight:700;text-align:right;vertical-align:top;color:${C.txt1}">${fmt(it.qty*it.price)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TOTALS -->
+  <div style="padding:0 40px;display:flex;justify-content:flex-end;margin-bottom:24px;position:relative;z-index:2">
+    <div class="totals-box" style="width:270px;border:1px solid">
+      <div class="t-row" style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid">
+        <span class="tk" style="font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase">${val('f-lsub')||'Subtotal'}</span>
+        <span class="tv" style="font-size:9.5px;font-weight:600">${fmt(sub)}</span>
+      </div>
+      ${dep>0?`<div class="t-row" style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid">
+        <span class="tk" style="font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase">${val('f-ldep')||'Deposit Received'}</span>
+        <span style="font-size:9.5px;font-weight:600;color:#4ade80">− ${fmt(dep)}</span>
+      </div>`:''}
+      ${disc>0?`<div class="t-row" style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid">
+        <span class="tk" style="font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase">${val('f-ldisc')||'Discount'}</span>
+        <span class="tv" style="font-size:9.5px;font-weight:600">− ${fmt(disc)}</span>
+      </div>`:''}
+      ${taxPct>0?`<div class="t-row" style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid">
+        <span class="tk" style="font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase">${val('f-ltax')||'Tax'} (${taxPct}%)</span>
+        <span class="tv" style="font-size:9.5px;font-weight:600">${fmt(taxAmt)}</span>
+      </div>`:''}
+      <div class="grand-bar" style="display:flex;justify-content:space-between;padding:13px 14px">
+        <span class="gk" style="font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase">${val('f-lbal')||'Balance Due'}</span>
+        <span class="gv" style="font-size:15px;font-weight:900">${fmt(bal)}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div style="padding:0 40px;display:flex;gap:28px;margin-bottom:22px;position:relative;z-index:2">
+    <div style="flex:1">
+      <div class="section-tag" style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid">${val('f-lnotes')||'Notes'}</div>
+      <p data-edit="notes" onclick="inlineEdit(this,'f-notes','Notes')" style="font-size:8px;color:${C.txt3};line-height:1.9;position:relative">${val('f-notes')}</p>
+    </div>
+    <div style="flex:1">
+      <div class="section-tag" style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid">${val('f-lpay')||'Payment Details'}</div>
+      ${val('f-pw')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="pay-k" style="font-size:7.5px">Wise</span><span class="pay-v" style="font-size:8px;font-weight:600">${val('f-pw')}</span></div>`:''}
+      ${val('f-pp')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="pay-k" style="font-size:7.5px">PayPal</span><span class="pay-v" style="font-size:8px;font-weight:600">${val('f-pp')}</span></div>`:''}
+      ${val('f-po')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="pay-k" style="font-size:7.5px">Payoneer</span><span class="pay-v" style="font-size:8px;font-weight:600">${val('f-po')}</span></div>`:''}
+      ${val('f-pb')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="pay-k" style="font-size:7.5px">Bank</span><span class="pay-v" style="font-size:8px;font-weight:600">${val('f-pb')}</span></div>`:''}
+    </div>
+  </div>
+
+  <!-- TERMS -->
+  <div class="terms-bar" style="margin:0 40px 22px;padding:11px 14px;border-left:2px solid;position:relative;z-index:2">
+    <p data-edit="terms" onclick="inlineEdit(this,'f-terms','Terms & Conditions')" style="font-size:7.5px;color:${C.txt3};line-height:1.9;position:relative">
+      <b>${val('f-lterms')||'Terms'}:</b> ${val('f-terms')} Late payments incur a <b>${val('f-late')||5}% monthly fee</b>.
+    </p>
+  </div>
+
+  <!-- THANK YOU -->
+  <div style="text-align:center;margin-bottom:18px;position:relative;z-index:2">
+    <p data-edit="thanks" onclick="inlineEdit(this,'f-thanks','Thank You Message')" style="font-size:10px;font-weight:300;letter-spacing:4px;color:${C.txt3};font-style:italic;text-transform:uppercase;font-family:'Cormorant Garamond',serif;position:relative">${val('f-thanks')||'Thank you for your trust.'}</p>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="inv-footer-line" style="height:1px;margin:0 40px 12px;position:relative;z-index:2"></div>
+  <div style="padding:0 40px 26px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2">
+    <p style="font-size:7px;color:${C.txt3};letter-spacing:1px;line-height:1.8">${val('f-fw')}<br>${val('f-fe')}</p>
+    <p style="font-size:7px;color:${C.txt3};letter-spacing:2px;text-transform:uppercase">${val('f-tagline')}</p>
+    <p style="font-size:7px;color:${C.txt3};letter-spacing:1px">${val('f-invno')||'TBO-2026-0001'} · Page 1 of 1</p>
+  </div>`;
+}
+
+/* ===================== INLINE EDIT ===================== */
+function inlineEdit(el, fieldId, label){
+  const field = $(fieldId);
+  if(!field) return;
+  openModal('Edit: '+label, field.value, newVal=>{
+    field.value = newVal;
+    r();
+    showToast('Updated!');
+  });
+}
+
+/* ===================== TABS ===================== */
+function switchTab(id){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['brand','invoice','items','text'][i]===id);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  $('tab-'+id).classList.add('active');
+}
+
+/* ===================== EXPORT ===================== */
+function buildExportHTML(){
+  const sub   = items.reduce((a,it)=>a+it.qty*it.price,0);
+  const dep   = parseFloat(val('f-dep'))||0;
+  const disc  = parseFloat(val('f-disc'))||0;
+  const taxPct= parseFloat(val('f-tax'))||0;
+  const taxAmt= (sub-disc)*taxPct/100;
+  const bal   = sub-dep-disc+taxAmt;
+  const status= val('f-status')||'AWAITING PAYMENT';
+  const sc    = statusColor(status);
+  const cur   = val('f-cur')||'$';
+  const fmt2  = n=>cur+parseFloat(n).toFixed(2);
+  const font  = val('f-font')||"'Montserrat',sans-serif";
+  const cs    = parseInt($('cornerSize')?.value||70);
+  const mono  = val('f-mono')||'TBO';
+  const fmtD  = d=>{if(!d)return '';const[y,m,day]=d.split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${parseInt(day)} ${mo[parseInt(m)-1]} ${y}`;};
+  const logoB = logoURL
+    ?`<img src="${logoURL}" style="max-height:52px;max-width:90px;object-fit:contain;display:block">`
+    :`<div style="width:52px;height:52px;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:${C.accent};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:${isLight(C.accent)?'#000':'#fff'};font-family:${font}">${mono}</div>`;
+  const totalTxtC = C.totalTxt;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Invoice ${val('f-invno')||'TBO'} — ${val('f-name')||'Team Black Origins'}</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:210mm;min-height:297mm;margin:0 auto;background:${C.bg};font-family:${font};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{width:210mm;margin:0}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<div style="width:210mm;min-height:297mm;background:${C.bg};position:relative;overflow:hidden;color:#fff">
+<div style="position:absolute;top:0;left:0;width:${cs}px;height:${cs}px;border-top:2.5px solid ${C.corner};border-left:2.5px solid ${C.corner}"></div>
+<div style="position:absolute;bottom:0;right:0;width:${cs}px;height:${cs}px;border-bottom:2.5px solid ${C.corner};border-right:2.5px solid ${C.corner}"></div>
+<div style="padding:34px 40px 22px;display:flex;justify-content:space-between;align-items:flex-start">
+  <div style="display:flex;align-items:center;gap:14px">${logoB}
+    <div>
+      <div style="font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${C.txt1}">${val('f-name')}</div>
+      <div style="font-size:6.5px;letter-spacing:4px;text-transform:uppercase;margin-top:3px;color:${C.accent}">${val('f-tagline')}</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:38px;font-weight:300;letter-spacing:10px;text-transform:uppercase;color:${C.txt1}">${val('f-invword')||'INVOICE'}</div>
+    <div style="margin-top:6px">
+      <p style="font-size:8px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase;line-height:2"><b style="color:${C.txt2}">Invoice No.</b>&nbsp;&nbsp;${val('f-invno')}</p>
+      <p style="font-size:8px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase;line-height:2"><b style="color:${C.txt2}">Date Issued</b>&nbsp;&nbsp;${fmtD(val('f-date'))}</p>
+      <p style="font-size:8px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase;line-height:2"><b style="color:${C.txt2}">Due Date</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${fmtD(val('f-due'))}</p>
+    </div>
+  </div>
+</div>
+<div style="height:1px;margin:0 40px 22px;background:linear-gradient(90deg,transparent,${C.accent},transparent)"></div>
+<div style="padding:0 40px;display:flex;justify-content:space-between;margin-bottom:24px">
+  <div style="display:flex;gap:44px">
+    <div>
+      <div style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:${C.accent};padding-bottom:6px;border-bottom:1px solid ${C.accent}40;display:inline-block;margin-bottom:9px">${val('f-lfrom')||'From'}</div>
+      <div style="font-size:13px;font-weight:700;color:${C.txt1};margin-bottom:4px">${val('f-fn')}</div>
+      <div style="font-size:8.5px;color:${C.txt3};line-height:2">${val('f-fe')}<br>${val('f-fw')}<br>${val('f-fp')}<br>${val('f-fa')}</div>
+    </div>
+    <div>
+      <div style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:${C.accent};padding-bottom:6px;border-bottom:1px solid ${C.accent}40;display:inline-block;margin-bottom:9px">${val('f-lbill')||'Bill To'}</div>
+      <div style="font-size:13px;font-weight:700;color:${C.txt1};margin-bottom:4px">${val('f-tn')}</div>
+      <div style="font-size:8.5px;color:${C.txt3};line-height:2">${val('f-tc')}<br>${val('f-te')}<br>${val('f-tp')}<br>${val('f-ta')}</div>
+    </div>
+  </div>
+  <div style="text-align:right;min-width:180px">
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:6px"><span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">Project</span><span style="font-size:9.5px;font-weight:600;color:${C.txt1}">${val('f-project')}</span></div>
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:6px"><span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">Status</span><span style="font-size:9.5px;font-weight:600;color:${sc}">${status}</span></div>
+    <div style="display:inline-block;padding:3px 10px;border:1px solid ${sc}50;border-radius:2px;font-size:7.5px;font-weight:700;letter-spacing:2.5px;margin-top:6px;text-transform:uppercase;color:${sc}">● ${status}</div>
+  </div>
+</div>
+<div style="padding:0 40px;margin-bottom:22px">
+  <table style="width:100%;border-collapse:collapse">
+    <thead><tr style="background:${C.thead}">
+      <th style="width:40%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:left;color:${C.accent};border-top:1px solid ${C.accent}40;border-bottom:1px solid ${C.accent}40">${val('f-col1')||'# Description'}</th>
+      <th style="width:16%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:left;color:${C.accent};border-top:1px solid ${C.accent}40;border-bottom:1px solid ${C.accent}40">${val('f-col2')||'Delivery'}</th>
+      <th style="width:10%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:right;color:${C.accent};border-top:1px solid ${C.accent}40;border-bottom:1px solid ${C.accent}40">${val('f-col3')||'Qty'}</th>
+      <th style="width:16%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:right;color:${C.accent};border-top:1px solid ${C.accent}40;border-bottom:1px solid ${C.accent}40">${val('f-col4')||'Unit Price'}</th>
+      <th style="width:18%;padding:9px 12px;font-size:7px;font-weight:700;letter-spacing:2.5px;text-align:right;color:${C.accent};border-top:1px solid ${C.accent}40;border-bottom:1px solid ${C.accent}40">${val('f-col5')||'Total'}</th>
+    </tr></thead>
+    <tbody>
+      ${items.map((it,i)=>`<tr style="border-bottom:1px solid ${C.txt1}0A">
+        <td style="padding:11px 12px;vertical-align:top">
+          <span style="font-size:9.5px;font-weight:700;color:${C.txt1};display:block;margin-bottom:2px">${String(i+1).padStart(2,'0')} &nbsp; ${it.name}</span>
+          <span style="font-size:7.5px;color:${C.txt3}">${it.desc}</span>
+        </td>
+        <td style="padding:11px 12px;font-size:8.5px;vertical-align:top;color:${C.txt3}">${it.delivery}</td>
+        <td style="padding:11px 12px;font-size:9px;text-align:right;vertical-align:top;color:${C.txt2}">${it.qty}</td>
+        <td style="padding:11px 12px;font-size:9px;text-align:right;vertical-align:top;color:${C.txt2}">${fmt2(it.price)}</td>
+        <td style="padding:11px 12px;font-size:9px;font-weight:700;text-align:right;vertical-align:top;color:${C.txt1}">${fmt2(it.qty*it.price)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+<div style="padding:0 40px;display:flex;justify-content:flex-end;margin-bottom:24px">
+  <div style="width:270px;background:${C.card};border:1px solid ${C.accent}30">
+    <div style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid ${C.txt1}08">
+      <span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">${val('f-lsub')||'Subtotal'}</span>
+      <span style="font-size:9.5px;font-weight:600;color:${C.txt2}">${fmt2(sub)}</span>
+    </div>
+    ${dep>0?`<div style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid ${C.txt1}08">
+      <span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">${val('f-ldep')||'Deposit'}</span>
+      <span style="font-size:9.5px;font-weight:600;color:#4ade80">− ${fmt2(dep)}</span>
+    </div>`:''}
+    ${disc>0?`<div style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid ${C.txt1}08">
+      <span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">${val('f-ldisc')||'Discount'}</span>
+      <span style="font-size:9.5px;font-weight:600;color:${C.txt2}">− ${fmt2(disc)}</span>
+    </div>`:''}
+    ${taxPct>0?`<div style="display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid ${C.txt1}08">
+      <span style="font-size:7.5px;letter-spacing:1.5px;color:${C.txt3};text-transform:uppercase">${val('f-ltax')||'Tax'} (${taxPct}%)</span>
+      <span style="font-size:9.5px;font-weight:600;color:${C.txt2}">${fmt2(taxAmt)}</span>
+    </div>`:''}
+    <div style="display:flex;justify-content:space-between;padding:13px 14px;background:${C.total}">
+      <span style="font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${totalTxtC}">${val('f-lbal')||'Balance Due'}</span>
+      <span style="font-size:15px;font-weight:900;color:${totalTxtC}">${fmt2(bal)}</span>
+    </div>
+  </div>
+</div>
+<div style="padding:0 40px;display:flex;gap:28px;margin-bottom:22px">
+  <div style="flex:1">
+    <div style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:${C.accent};margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid ${C.accent}40">${val('f-lnotes')||'Notes'}</div>
+    <p style="font-size:8px;color:${C.txt3};line-height:1.9">${val('f-notes')}</p>
+  </div>
+  <div style="flex:1">
+    <div style="font-size:6.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:${C.accent};margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid ${C.accent}40">${val('f-lpay')||'Payment Details'}</div>
+    ${val('f-pw')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:7.5px;color:${C.txt3}">Wise</span><span style="font-size:8px;font-weight:600;color:${C.txt2}">${val('f-pw')}</span></div>`:''}
+    ${val('f-pp')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:7.5px;color:${C.txt3}">PayPal</span><span style="font-size:8px;font-weight:600;color:${C.txt2}">${val('f-pp')}</span></div>`:''}
+    ${val('f-po')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:7.5px;color:${C.txt3}">Payoneer</span><span style="font-size:8px;font-weight:600;color:${C.txt2}">${val('f-po')}</span></div>`:''}
+    ${val('f-pb')?`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:7.5px;color:${C.txt3}">Bank</span><span style="font-size:8px;font-weight:600;color:${C.txt2}">${val('f-pb')}</span></div>`:''}
+  </div>
+</div>
+<div style="margin:0 40px 22px;padding:11px 14px;border-left:2px solid ${C.accent};background:${C.accent}0D">
+  <p style="font-size:7.5px;color:${C.txt3};line-height:1.9"><b style="color:${C.accent}">${val('f-lterms')||'Terms'}:</b> ${val('f-terms')} Late payments incur a <b style="color:${C.accent}">${val('f-late')||5}% monthly fee</b>.</p>
+</div>
+<div style="text-align:center;margin-bottom:18px">
+  <p style="font-size:10px;font-weight:300;letter-spacing:4px;color:${C.txt3};font-style:italic;text-transform:uppercase;font-family:'Cormorant Garamond',serif">${val('f-thanks')}</p>
+</div>
+<div style="height:1px;margin:0 40px 12px;background:${C.accent}25"></div>
+<div style="padding:0 40px 26px;display:flex;justify-content:space-between;align-items:center">
+  <p style="font-size:7px;color:${C.txt3};letter-spacing:1px;line-height:1.8">${val('f-fw')}<br>${val('f-fe')}</p>
+  <p style="font-size:7px;color:${C.txt3};letter-spacing:2px;text-transform:uppercase">${val('f-tagline')}</p>
+  <p style="font-size:7px;color:${C.txt3};letter-spacing:1px">${val('f-invno')} · Page 1 of 1</p>
+</div>
+</div>
+</body>
+</html>`;
+}
+
+function exportHTML(){
+  const html = buildExportHTML();
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `TBO_Invoice_${val('f-invno')||'draft'}.html`;
+  a.click();
+  showToast('Invoice downloaded!');
+}
+
+function printInvoice(){
+  const html = buildExportHTML();
+  const win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  win.onload = ()=>{ win.focus(); win.print(); };
+}
+
+/* ===================== INIT ===================== */
+const today = new Date();
+const todayStr = today.toISOString().split('T')[0];
+const dueD = new Date(today); dueD.setDate(dueD.getDate()+14);
+const dueStr = dueD.toISOString().split('T')[0];
+$('f-date').value = todayStr;
+$('f-due').value = dueStr;
+
+buildThemeGrid();
+renderItems();
+r();
+zoomFit();
+</script>
+</body>
+</html>
